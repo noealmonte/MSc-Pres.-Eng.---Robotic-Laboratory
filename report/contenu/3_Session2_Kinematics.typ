@@ -36,8 +36,12 @@ Where $d_z = 264 "mm"$ according to the mechanical drawing (`LaserTool.pdf`).
 ]
 
 The six elements of the joint space array are:
-$ Theta = [theta_1, theta_2, theta_3, theta_4, theta_5, theta_6] $
+$ Theta = [theta_1, theta_2, theta_3, theta_4, theta_5, theta_6]^T $
 
 The six elements of the cartesian space array $thin""^B X$ are:
 
+<<<<<<< HEAD
+$ ""^B X= [x, y, z, alpha, beta, gamma]^T $
+=======
 $ ""^B X = [x, y, z, alpha, beta, gamma]^T $
+>>>>>>> 6ce13903538f28701f1fdda3b87615134c1134f6
