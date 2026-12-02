@@ -33,8 +33,19 @@ $ Theta = [theta_1, theta_2, theta_3, theta_4, theta_5, theta_6]^T $
 
 The six elements of the cartesian space array $thin""^B X$ are:
 
-<<<<<<< HEAD
 $ ""^B X= [x, y, z, alpha, beta, gamma]^T $
-=======
-$ ""^B X = [x, y, z, alpha, beta, gamma]^T $
->>>>>>> 6ce13903538f28701f1fdda3b87615134c1134f6
+
+#table(
+  columns: (1fr, 1fr),
+  align: left + horizon,
+  stroke: 0.5pt + luma(200),
+  inset: 8pt,
+  [*Joint values [°]*], [*$""^B X$ [mm | °]*],
+  [$[0 quad 0 quad 0 quad 0 quad 0 quad 0]$], [$[190 quad 0 quad 308 quad 0 quad 90 quad 0]$],
+  [$[90 quad 0 quad 0 quad 0 quad 0 quad 0]$], [$[0 quad 190 quad 308 quad -90 quad 0 quad 90]$],
+  [$[0 quad 0 quad -90 quad 0 quad 0 quad 0]$], [$[-38 quad 0 quad 460 quad 0 quad 0 quad 0]$],
+  [$[0 quad 90 quad -90 quad 0 quad 0 quad 0]$], [$[325 quad 0 quad 173 quad 0 quad 90 quad 0]$],
+  [$[0 quad 0 quad 0 quad 90 quad 0 quad 0]$], [$[190 quad 0 quad 308 quad 90 quad 90 quad 0]$],
+  [$[0 quad 0 quad 0 quad 0 quad 90 quad 0]$], [$[120 quad 0 quad 238 quad -180 quad 0 quad 180]$],
+  [$[0 quad 0 quad 0 quad 0 quad 0 quad 90]$], [$[190 quad 0 quad 308 quad 90 quad 90 quad 0]$],
+)
