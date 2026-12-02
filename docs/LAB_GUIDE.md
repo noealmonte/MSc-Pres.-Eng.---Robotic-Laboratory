@@ -2,22 +2,29 @@
 **Module :** Control & Automation — Precision Engineering (Master UniBE / BFH)  
 **Assistant de cours :** Tizian BUERGI (`tizian.buergi@bfh.ch`)  
 **Lieu :** Collaborative Room 2 (GUE24/26)  
-**Date limite de rendu du rapport final :** **Lundi 04.01.2027 à 09:00** (sur BFH Moodle)  
+**Date limite de rendu du rapport final :** **Lundi 04.01.2027 à 09:00** ([Remise BFH Moodle — Final Report Robotics Lab](https://moodle.bfh.ch/mod/assign/view.php?id=2798474))  
 **Pondération :** **30% de la note** de la partie Robotique.
 
 ---
 
 ## 📋 Informations Générales & Modalités d'Évaluation
 
-### Livrables obligatoires
-1. **Un rapport de groupe unique** (format PDF, rédigé avec Typst dans `report/main.typ`).
-2. **Tous les scripts Python développés** (dans `src/`).
-3. **Une vidéo de démonstration** : au moins 5 cycles continus du test de répétabilité de la Session 3.
-4. **Schémas techniques obligatoires dans le rapport** :
-   - Schémas d'attribution de tous les repères (base, articulations, bride, outil laser TCP, capteur caméra).
-   - Tableau récapitulatif de toutes les matrices de transformation de repères.
-   - Croquis de l'espace de travail global du robot avec les repères positionnés.
-   - Analyse réflexive : problèmes rencontrés, méthodes de résolution, pistes d'amélioration futures et feedback sur le cours.
+### Livrables obligatoires (à déposer sur Moodle)
+1. **Un rapport final unique au format PDF** (rédigé avec Typst dans `report/main.typ`).
+2. **Tous les scripts Python développés** (stockés dans `src/` et joints à la remise Moodle).
+3. **Les vidéos réalisées durant le laboratoire** : incluant obligatoirement au moins 5 cycles continus du test de répétabilité de la Session 3, ainsi que toute autre vidéo enregistrée pendant les séances.
+
+### Exigences de contenu & de rédaction du rapport (Moodle)
+* **Concision & structure par tâche** : Être concis. Pour chaque tâche, inclure une brève description des objectifs, les solutions retenues, les réponses aux questions posées et vos réflexions sur ce que vous avez appris.
+* **Schémas d'attribution des repères** : Utiliser des dessins clairs décrivant l'attribution de tous les repères sur le **robot** (base, articulations, bride), les **outils** (outil laser / TCP) et la **caméra**.
+* **Tableau récapitulatif des repères** : Inclure un tableau résumant **tous les repères de coordonnées** (et leurs transformations associées).
+* **Croquis de l'espace de travail** : Dessiner un croquis clair de l'espace de travail du robot indiquant la pose de **tous les repères de référence** (utiliser des **vues détaillées** pour certains repères si nécessaire).
+* **Extraits de code Python** : Il est possible d'inclure les extraits de code les plus importants directement dans le rapport, **en faisant explicitement référence au fichier script Python (`.py`)** qui les contient parmi ceux déposés sur Moodle.
+* **Conclusion & Analyse réflexive** :
+  - Résumer les **problèmes rencontrés** et **comment ils ont été résolus**.
+  - Décrire les **travaux futurs** que vous réaliseriez si vous disposiez de plus de temps en laboratoire.
+  - Inclure un **bilan personnel** sur le travail de laboratoire (*personal summary*) et ce qui a été appris.
+  - Formuler des **recommandations** pour améliorer le laboratoire à l'avenir.
 
 ### Règles d'or de sécurité en laboratoire
 * La main de l'opérateur doit **constamment reposer sur le bouton d'arrêt d'urgence physique (E-Stop)** pendant les mouvements du robot.
@@ -143,7 +150,8 @@ Dériver et implémenter la cinématique directe du Meca500 en symbolique avec *
 - [ ] **Session 1** : Réponses aux 6 questions produit, limites angulaires des 6 articulations, comparaison de l'espace de travail avec la fiche constructeur, description de la procédure E-Stop.
 - [ ] **Session 2** : Tableau comparatif des 7 configurations (Contrôleur vs SymPy), justification de la convention d'Euler, dérivation mathématique du TCP laser ($d_z = 264\text{ mm}$), angles du poignet pour pointer à la verticale.
 - [ ] **Session 3** : Calculs des poses $\{F\}$ et $\{S\}$, coordonnées des 4 coins caméra, graphiques des ellipses 95% unidirectionnelles ($\ge 50$ pts) et bidirectionnelles ($\ge 25$ cycles), discussion de la répétabilité ($5\,\mu\text{m}$) et de la rigidité replié/tendu, graphiques de suivi de trajectoire avec blending (0% vs 100%) et vitesse.
-- [ ] **Schémas géométriques** : Schéma propre de tous les repères et tableau récapitulatif des repères.
-- [ ] **Code Python** : Extraits essentiels insérés dans le rapport, scripts complets propres joints dans `src/`.
-- [ ] **Vidéo** : Lien ou fichier vidéo de $\ge 5$ cycles de répétabilité.
-- [ ] **Conclusion & Retour d'expérience** : Problèmes rencontrés, solutions apportées, pistes futures et feedback sur le TP.
+- [ ] **Style & structure** : Rapport concis, avec pour chaque tâche une brève description des objectifs, des solutions, les réponses aux questions et les apprentissages retenus.
+- [ ] **Schémas géométriques & espace de travail** : Dessins clairs d'attribution des repères (robot, outils, caméra), **tableau récapitulatif de tous les repères**, et **croquis de l'espace de travail** incluant la pose de tous les repères de référence (avec vues détaillées si nécessaire).
+- [ ] **Code Python** : Extraits essentiels insérés dans le rapport **avec référence explicite au script `.py` correspondant**, et scripts complets propres joints à la remise Moodle (depuis `src/`).
+- [ ] **Vidéos** : Fichier(s) vidéo(s) réalisés pendant le labo joints sur Moodle (dont $\ge 5$ cycles continus de répétabilité).
+- [ ] **Conclusion & Retour d'expérience** : Problèmes rencontrés et solutions apportées, travaux futurs envisageables avec plus de temps, bilan personnel sur le labo (*personal summary* & apprentissages) et recommandations pour améliorer le TP.

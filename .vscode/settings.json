@@ -1,4 +1,4 @@
-{
+﻿{
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.analysis.supportRestructuredText": true,
   "telemetry.telemetryLevel": "off",
@@ -6,9 +6,7 @@
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true
   },
-<<<<<<< HEAD
-  "python-envs.defaultEnvManager": "ms-python.python:system"
-=======
+  "python-envs.defaultEnvManager": "ms-python.python:system",
   "tinymist.exportPdf": "onSave"
->>>>>>> 305fda33affe5afd61a3cfa54e99eef308b9fac0
 }
+
