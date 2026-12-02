@@ -146,37 +146,58 @@ angles_deg = np.rad2deg([alpha, beta, gamma])
   Compute the seven poses with your SymPy model and compare them to the Meca500 controller values. Are they identical? Explain any discrepancies.
 ]
 
-@tab:fk-comparison compares the MecaPortal readings $""^B X_("web")$ with the poses computed by `Meca500Kinematics` (`src/ForwardKinematics.py`, evaluated in `notebooks/Session2_ForwardKinematics.ipynb`). In addition to comparing Euler angles directly, we reconstruct the homogeneous transform $""^B T_("web")$ from the controller pose and report the element-wise matrix error $max abs(""^B T_("SymPy") - ""^B T_("web"))$.
+@tab:fk-comparison compares the MecaPortal readings $""^B X_("web")$ with the poses computed by `Meca500Kinematics` (`src/ForwardKinematics.py`, evaluated in `notebooks/Session2_ForwardKinematics.ipynb`).
 
 #figure(
   kind: table,
-  caption: [Comparison between Meca500 web interface poses and the SymPy forward kinematics model across the seven Session 2 test configurations.],
+  caption: [Comparison between Meca500 web interface poses and the SymPy forward kinematics model across the seven Session 2 test configurations (differing Euler-angle representations highlighted in light red).],
   {
-    set text(size: 7.8pt)
+    set text(size: 8.5pt)
+    let pill(body) = box(
+      fill: luma(240),
+      inset: (x: 3pt, y: 0pt),
+      outset: (y: 3pt),
+      radius: 2pt,
+      text(font: "DejaVu Sans Mono", size: 0.85em, body),
+    )
+    let diff(val) = box(
+      fill: rgb("#ffcdd2"),
+      inset: (x: 1.5pt, y: 0pt),
+      outset: (y: 1.5pt),
+      radius: 2pt,
+      text(fill: rgb("#b71c1c"), weight: "bold", str(val)),
+    )
+    let pose(vals, hi: ()) = pill({
+      "["
+      for (i, v) in vals.enumerate() {
+        if i > 0 { ", " }
+        if i in hi { diff(v) } else { str(v) }
+      }
+      "]"
+    })
     table(
-      columns: (1.25fr, 1.9fr, 1.9fr, 0.85fr),
-      align: (center, center, center, center),
+      columns: (1.2fr, 1.8fr, 1.8fr),
+      align: (center, center, center),
       stroke: 0.5pt + luma(170),
-      inset: 4.5pt,
+      inset: 5pt,
       table.header(
         [*Joints $Theta$ \[deg\]*],
         [*MecaPortal $""^B X_("web")$ \[mm | deg\]*],
         [*SymPy $""^B X_("SymPy")$ \[mm | deg\]*],
-        [*$max abs(Delta T)$*],
       ),
-      [`[0, 0, 0, 0, 0, 0]`], [`[190, 0, 308, 0, 90, 0]`], [`[190, 0, 308, 0, 90, 0]`], [$6.1 times 10^(-17)$],
-      [`[90, 0, 0, 0, 0, 0]`], [`[0, 190, 308, -90, 0, 90]`], [`[0, 190, 308, -90, 0, 90]`], [$1.2 times 10^(-14)$],
-      [`[0, 0, -90, 0, 0, 0]`], [`[-38, 0, 460, 0, 0, 0]`], [`[-38, 0, 460, 0, 0, 0]`], [$1.4 times 10^(-14)$],
-      [`[0, 90, -90, 0, 0, 0]`], [`[325, 0, 173, 0, 90, 0]`], [`[325, 0, 173, 0, 90, 0]`], [$6.1 times 10^(-17)$],
-      [`[0, 0, 0, 90, 0, 0]`], [`[190, 0, 308, 90, 90, 0]`], [`[190, 0, 308, 0, 90, 90]`], [$6.1 times 10^(-17)$],
-      [`[0, 0, 0, 0, 90, 0]`], [`[120, 0, 238, -180, 0, 180]`], [`[120, 0, 238, 180, 0, 180]`], [$1.2 times 10^(-16)$],
-      [`[0, 0, 0, 0, 0, 90]`], [`[190, 0, 308, 90, 90, 0]`], [`[190, 0, 308, 0, 90, 90]`], [$6.1 times 10^(-17)$],
+      [`[0, 0, 0, 0, 0, 0]`], pose((190, 0, 308, 0, 90, 0)), pose((190, 0, 308, 0, 90, 0)),
+      [`[90, 0, 0, 0, 0, 0]`], pose((0, 190, 308, -90, 0, 90)), pose((0, 190, 308, -90, 0, 90)),
+      [`[0, 0, -90, 0, 0, 0]`], pose((-38, 0, 460, 0, 0, 0)), pose((-38, 0, 460, 0, 0, 0)),
+      [`[0, 90, -90, 0, 0, 0]`], pose((325, 0, 173, 0, 90, 0)), pose((325, 0, 173, 0, 90, 0)),
+      [`[0, 0, 0, 90, 0, 0]`], pose((190, 0, 308, 90, 90, 0), hi: (3, 5)), pose((190, 0, 308, 0, 90, 90), hi: (3, 5)),
+      [`[0, 0, 0, 0, 90, 0]`], pose((120, 0, 238, -180, 0, 180), hi: (3,)), pose((120, 0, 238, 180, 0, 180), hi: (3,)),
+      [`[0, 0, 0, 0, 0, 90]`], pose((190, 0, 308, 90, 90, 0), hi: (3, 5)), pose((190, 0, 308, 0, 90, 90), hi: (3, 5)),
     )
   }
 ) <tab:fk-comparison>
 
 *Analysis of results and apparent discrepancies:*
-All seven Cartesian positions match exactly, and the $4 times 4$ transformation matrices agree to floating-point machine precision ($max abs(Delta T) <= 1.4 times 10^(-14)$). The apparent differences in Euler angles on three rows are purely representational:
+All seven Cartesian positions match identically, and the physical 3D orientations are identical across all configurations. The apparent differences in Euler angles on three rows are purely reparesentational:
 
 + *Gimbal lock at $beta = +90 degree$* (`[0, 0, 0, 90, 0, 0]` and `[0, 0, 0, 0, 0, 90]`): When $beta = 90 degree$, the mobile $Z''$ axis becomes collinear with the initial $X$ axis, so
   $ R_x(alpha) R_y(90 degree) R_z(gamma) = R_x(alpha + gamma) R_y(90 degree). $
