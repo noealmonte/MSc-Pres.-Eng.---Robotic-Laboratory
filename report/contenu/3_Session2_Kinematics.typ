@@ -27,9 +27,9 @@ $
 Where $d_z = 264 "mm"$ according to the mechanical drawing (`LaserTool.pdf`).
 
 
-= Session 2 Flo
+= Session 2: Forward kinematics Flo
 
-== Point 2.1
+== Point 2.1: Internal forward kinematics
 
 #question[
   What are the six elements of the joint space array?
@@ -38,11 +38,12 @@ Where $d_z = 264 "mm"$ according to the mechanical drawing (`LaserTool.pdf`).
 The six elements of the joint space array are:
 $ Theta = [theta_1, theta_2, theta_3, theta_4, theta_5, theta_6]^T $
 
-#question[What arre the six elements of the cartesian space ?]
+#question[What are the six elements of the cartesian space ?]
 The six elements of the cartesian space array $thin""^B X$ are:
 
 $ ""^B X= [x, y, z, alpha, beta, gamma]^T $
 
+#question[Using the web interface to the Meca500, find the forward kinematics for the following joint values:]
 
 The forward kinematics of the following joint value has been determined using the Meca500 web interface.
 #figure(
@@ -60,5 +61,8 @@ table(
   [$[0 quad 0 quad 0 quad 0 quad 90 quad 0]$], [$[120 quad 0 quad 238 quad -180 quad 0 quad 180]$],
   [$[0 quad 0 quad 0 quad 0 quad 0 quad 90]$], [$[190 quad 0 quad 308 quad 90 quad 90 quad 0]$],
   ),
-  caption: [TCP pose for many ]
-), <tab:forward-kinematics-webInterface>
+  caption: [TCP pose for certain joint values (forward kinematics).]
+) <tab:forward-kinematics-webInterface>
+
+
+
