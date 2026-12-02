@@ -1,3 +1,5 @@
+#import "../template_victor_francey.typ": question
+
 = Session 2 IA: Forward Kinematics & Tool Center Point (TCP)
 
 == Coordinate Frame Definitions
@@ -28,6 +30,11 @@ Where $d_z = 264 "mm"$ according to the mechanical drawing (`LaserTool.pdf`).
 = Session 2 Flo
 
 == Point 2.1
+
+#question[
+  What are the six elements of the joint space array?
+]
+
 The six elements of the joint space array are:
 $ Theta = [theta_1, theta_2, theta_3, theta_4, theta_5, theta_6]^T $
 

@@ -175,3 +175,18 @@
     bibliography("bibliographie.bib", style: "ieee", title: "Références") 
   }
 }
+
+#let question(title: "Question", body) = {
+  block(
+    width: 100%,
+    fill: rgb("#edf7ed"),
+    stroke: (left: 3pt + rgb("#2e7d32")),
+    inset: (x: 12pt, y: 10pt),
+    radius: (right: 4pt),
+    breakable: false,
+  )[
+    #text(weight: "bold", fill: rgb("#1b5e20"))[#title]
+    #v(0.2em)
+    #body
+  ]
+}
