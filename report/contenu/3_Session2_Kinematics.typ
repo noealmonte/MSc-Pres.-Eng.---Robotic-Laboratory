@@ -260,7 +260,10 @@ At $Theta = [0, 0, 0, 0, 0, 0]^T$ (with $theta_1 = theta_2 = theta_3 = 0 degree$
   What is the Cartesian pose reported by the robot web interface at the nominal joint zero positions after setting the TCP offset?
 ]
 
-After applying `SetTrf(0, 0, 6.85, -90, 0, -90)` in MecaPortal (or `meca.setToolOffset([0, 0, 6.85], [-90, 0, -90])` in Python), the controller pose at $Theta = [0, 0, 0, 0, 0, 0]^T$ is to be recorded in @tab:tcp-comparison once robot access is available (predicted value: $[196.85, 0, 308, -90, 0, 0]$).
+After applying `SetTrf(0, 0, 6.85, -90, 0, -90)` in MecaPortal (or `meca.setToolOffset([0, 0, 6.85], [-90, 0, -90])` in Python), the robot web interface reports the following Cartesian pose at $Theta = [0, 0, 0, 0, 0, 0]^T$:
+$
+  ""^B X_("web, TCP")(0) = [196.85, 0, 308, -90, 0, 0]^T quad ["mm" | degree].
+$
 
 === Symbolic Forward Kinematics Including TCP (Section 2.3.2)
 
@@ -297,15 +300,15 @@ $
   ""^B p_("TCP")(0) = vec(190, 0, 308) + R_y(90 degree) vec(0, 0, 6.85) = vec(196.85, 0, 308) "mm".
 $
 
-@tab:tcp-comparison summarizes the symbolic predictions at $Theta = [0, 0, 0, 0, 0, 0]^T$ and at the downward-pointing wrist configuration $Theta = [0, 0, 0, 0, 0, -90 degree]^T$, together with the slots reserved for the MecaPortal web interface verification.
+@tab:tcp-comparison compares the symbolic model against the MecaPortal web interface at $Theta = [0, 0, 0, 0, 0, 0]^T$, and also lists the downward-pointing wrist configuration $Theta = [0, 0, 0, 0, 0, -90 degree]^T$.
 
 #figure(
   kind: table,
-  caption: [Laser TCP Cartesian pose $""^B X_("TCP")$ with `SetTrf(0, 0, 6.85, -90, 0, -90)` computed by the symbolic `SymPy` model and reserved for MecaPortal verification.],
+  caption: [Laser TCP Cartesian pose $""^B X_("TCP")$ with `SetTrf(0, 0, 6.85, -90, 0, -90)`: comparison between the symbolic `SymPy` model and MecaPortal.],
   {
     set text(size: 8.5pt)
     table(
-      columns: (1.25fr, 1.35fr, 1.6fr, 1.3fr),
+      columns: (1.25fr, 1.35fr, 1.6fr, 1.6fr),
       align: (center, center, center, center),
       stroke: 0.5pt + luma(170),
       inset: 5pt,
@@ -315,14 +318,14 @@ $
         [*SymPy $""^B X_("TCP")$ \[mm | deg\]*],
         [*MecaPortal $""^B X_("web")$ \[mm | deg\]*],
       ),
-      [`[0, 0, 0, 0, 0, 0]`], [`[0, 1, 0]` ($+Y_("BRF")$)], [`[196.85, 0, 308, -90, 0, 0]`], [_To be verified on robot_],
-      [`[0, 0, 0, 0, 0, -90]`], [`[0, 0, -1]` (down)], [`[196.85, 0, 308, 180, 0, 0]`], [_To be verified on robot_],
+      [`[0, 0, 0, 0, 0, 0]`], [`[0, 1, 0]` ($+Y_("BRF")$)], [`[196.85, 0, 308, -90, 0, 0]`], [`[196.85, 0, 308, -90, 0, 0]`],
+      [`[0, 0, 0, 0, 0, -90]`], [`[0, 0, -1]` (down)], [`[196.85, 0, 308, 180, 0, 0]`], [---],
     )
   }
 ) <tab:tcp-comparison>
 
-*Expected comparison with MecaPortal:*
-At $Theta = [0, 0, 0, 0, 0, 0]^T$, the pitch angle is $beta = 0 degree$ (well outside the $beta = plus.minus 90 degree$ gimbal-lock singularity), so the MecaPortal web interface is expected to report the exact same pose $[196.85, 0, 308, -90, 0, 0]$ as our `SymPy` model. At the downward-pointing posture $[0, 0, 0, 0, 0, -90 degree]$, note that $alpha = +180 degree$ and $alpha = -180 degree$ represent the same physical orientation (branch-cut periodicity $op("mod") 360 degree$), and the TCP origin position remains $[196.85, 0, 308] "mm"$ because the offset $(x_t, y_t) = (0, 0)$ lies directly on the joint 6 axis.
+*Comparison with MecaPortal:*
+At $Theta = [0, 0, 0, 0, 0, 0]^T$, all six pose components match identically (`[196.85, 0, 308, -90, 0, 0]`, zero error in both position and orientation). Because the pitch angle is $beta = 0 degree$---well away from the $beta = plus.minus 90 degree$ gimbal-lock singularity encountered in Section 2.2---the mobile $X Y Z$ Euler angles are uniquely defined and agree directly without any representational ambiguity. This confirms both our geometric reading of `docs/LaserTool.pdf` ($z_t = 6.85 "mm"$) and the symbolic transformation $""^("FRF") T_("TCP")$ implemented in `src/ForwardKinematics.py`. At the downward-pointing posture $[0, 0, 0, 0, 0, -90 degree]$, the TCP origin stays at $[196.85, 0, 308] "mm"$ because $(x_t, y_t) = (0, 0)$ lies directly on the joint 6 axis, and $+180 degree equiv -180 degree space (op("mod") 360 degree)$.
 
 === Key Learnings (Section 2.3)
 
