@@ -210,7 +210,125 @@ All seven Cartesian positions match identically, and the physical 3D orientation
 - *Validation in $"SE"(3)$ vs. Euler angles*: Comparing $4 times 4$ homogeneous matrices removes false discrepancies caused by Euler-angle singularities (gimbal lock) and $plus.minus 180 degree$ branch cuts.
 - *Modeling equivalence*: Simple frame placement and Modified (Craig) D--H parameters produce symbolically identical kinematics, with simple frame placement offering faster geometric intuition for manual frame assignment.
 
-// == Tool Center Point (TCP) Calibration (Section 2.3 — to be completed)
+== Tool Offset & Laser TCP Calibration (Section 2.3)
+
+Mounting the $90 degree$ laser pointer bracket (`mecaLaserGripper_90deg_dwg1`, `docs/LaserTool.pdf`) onto the Meca500 flange introduces a constant rigid-body transformation $""^("FRF") T_("TCP")$ between the Flange Reference Frame (`FRF`) and the laser Tool Reference Frame (`TRF` / `TCP`).
+
+=== Derivation of $""^("FRF") T_("TCP")$ from the Mechanical Drawing
+
+#question(title: "Hint")[
+  Derive the transformation matrix $""^F T_("TCP")$ describing the pose of the TCP relative to the robot's flange.
+]
+
+From the technical drawing (`docs/LaserTool.pdf`, ISO first-angle projection) and the physical mounting on the Meca500:
+
+- *Translation offset*: The bracket features two symmetric parallel milled flats separated by a total thickness of $13.7 "mm"$. One flat bolts flush against the flange face ($z_("FRF") = 0$), and the TCP origin lies on the laser barrel centerline at the center of the four M3 mounting holes (half-thickness along $+Z_("FRF")$):
+  $
+    x_t = 0 "mm", quad y_t = 0 "mm", quad z_t = frac(13.7, 2) = 6.85 "mm".
+  $
+- *Orientation offset*: Following the RGB $= X Y Z$ triad drawn on `docs/LaserTool.pdf`, $+X_("TCP")$ (red) points outward perpendicular to the flat face toward the M3 screw heads ($+X_("TCP") = +Z_("FRF")$), and $+Y_("TCP")$ (green) points downward along $+X_("FRF")$ at $Theta = 0$. Completing the right-handed frame yields $+Z_("TCP") = hat(X)_("TCP") times hat(Y)_("TCP") = (+hat(Z)_("FRF")) times (+hat(X)_("FRF")) = +hat(Y)_("FRF") = +hat(Y)_("BRF")$ (the laser points to the observer's right when facing the robot flange, i.e., along $+Y_("BRF")$).
+
+Stacking the basis vectors $(+X_("TCP"), +Y_("TCP"), +Z_("TCP"))$ expressed in `FRF` gives the constant homogeneous transformation:
+$
+  ""^("FRF") T_("TCP") = mat(
+    0, 1, 0, 0;
+    0, 0, 1, 0;
+    1, 0, 0, 6.85;
+    0, 0, 0, 1
+  ).
+$
+
+Extracting Mecademic's mobile $X Y Z$ Euler angles ($R = R_x(alpha_t) R_y(beta_t) R_z(gamma_t)$) from the rotation block gives $(alpha_t, beta_t, gamma_t) = (-90 degree, 0 degree, -90 degree)$, which corresponds directly to the controller command:
+$
+  op("SetTrf")(0, 0, 6.85, -90, 0, -90).
+$
+
+=== Web Interface Configuration & Wrist Reorientation (Section 2.3.1)
+
+#question(title: "Hint")[
+  At the nominal zero joint positions, the laser tool is not pointing down. What wrist joint angles are necessary to point the laser tool down towards the table?
+]
+
+At $Theta = [0, 0, 0, 0, 0, 0]^T$ (with $theta_1 = theta_2 = theta_3 = 0 degree$ kept fixed), the laser beam $+Z_("TCP")$ points horizontally along $+Y_("BRF")$ (to the observer's right when facing the flange). Because $theta_5 = 0 degree$, joints 4 and 6 are collinear along $+X_("BRF")$. By the right-hand rule around $+X_("BRF")$, a negative rotation of $-90 degree$ brings $+Y_("BRF")$ onto $-Z_("BRF")$ (straight down toward the table):
+
+- *Simplest single-joint wrist solutions*:
+  - $Theta = [0, 0, 0, 0, 0, -90 degree]^T$ (rotating only $theta_6 = -90 degree$), or
+  - $Theta = [0, 0, 0, -90 degree, 0, 0]^T$ (rotating only $theta_4 = -90 degree$).
+- *General wrist family (with $theta_5 = 0 degree$)*: any combination satisfying $theta_4 + theta_6 = -90 degree$ within the joint limits ($abs(theta_4) <= 170 degree$).
+
+#question(title: "Hint")[
+  What is the Cartesian pose reported by the robot web interface at the nominal joint zero positions after setting the TCP offset?
+]
+
+After applying `SetTrf(0, 0, 6.85, -90, 0, -90)` in MecaPortal (or `meca.setToolOffset([0, 0, 6.85], [-90, 0, -90])` in Python), the controller pose at $Theta = [0, 0, 0, 0, 0, 0]^T$ is to be recorded in @tab:tcp-comparison once robot access is available (predicted value: $[196.85, 0, 308, -90, 0, 0]$).
+
+=== Symbolic Forward Kinematics Including TCP (Section 2.3.2)
+
+To keep the forward kinematics model fully parametric in `SymPy`, a final symbolic transformation matrix parameterized by $(x_t, y_t, z_t, alpha_t, beta_t, gamma_t)$ was appended to the kinematic chain in `src/ForwardKinematics.py` (`build_symbolic_trf()` and `build_symbolic_fk_with_trf()`):
+
+$
+  ""^("FRF") T_("TCP")(x_t, y_t, z_t, alpha_t, beta_t, gamma_t) = D_x(x_t) D_y(y_t) D_z(z_t) R_x(alpha_t) R_y(beta_t) R_z(gamma_t),
+$
+$
+  ""^B T_("TCP") = ""^B T_("FRF")(Theta) dot ""^("FRF") T_("TCP")(x_t, y_t, z_t, alpha_t, beta_t, gamma_t).
+$
+
+```python
+# Excerpt from src/ForwardKinematics.py (build_symbolic_trf & build_symbolic_fk_with_trf)
+def build_symbolic_trf() -> sp.Matrix:
+    return Dx(x_t) * Dy(y_t) * Dz(z_t) * Rx(alpha_t) * Ry(beta_t) * Rz(gamma_t)
+
+def build_symbolic_fk_with_trf(method: str = "simple"):
+    _, T_b_frf = build_symbolic_fk_simple(align_to_frf=True)
+    T_frf_tcp = build_symbolic_trf()
+    return T_b_frf, T_frf_tcp, T_b_frf * T_frf_tcp
+```
+
+#question(title: "Hints")[
+  What is the Cartesian pose $""^B X$ reported by your forward kinematics at $Theta = [0, 0, 0, 0, 0, 0]^T$ after setting the TCP offset? Are these values identical to the Meca500 web interface? If not, explain why.
+]
+
+Substituting the laser tool offset $(0, 0, 6.85 "mm", -90 degree, 0 degree, -90 degree)$ into `Meca500Kinematics.forward_pose_with_trf()` (`src/ForwardKinematics.py`, evaluated in `notebooks/Session2_ForwardKinematics.ipynb`) yields:
+
+$
+  ""^B R_("TCP")(0) = R_y(90 degree) dot ""^("FRF") R_("TCP") = mat(1, 0, 0; 0, 0, 1; 0, -1, 0) = R_x(-90 degree),
+$
+$
+  ""^B p_("TCP")(0) = vec(190, 0, 308) + R_y(90 degree) vec(0, 0, 6.85) = vec(196.85, 0, 308) "mm".
+$
+
+@tab:tcp-comparison summarizes the symbolic predictions at $Theta = [0, 0, 0, 0, 0, 0]^T$ and at the downward-pointing wrist configuration $Theta = [0, 0, 0, 0, 0, -90 degree]^T$, together with the slots reserved for the MecaPortal web interface verification.
+
+#figure(
+  kind: table,
+  caption: [Laser TCP Cartesian pose $""^B X_("TCP")$ with `SetTrf(0, 0, 6.85, -90, 0, -90)` computed by the symbolic `SymPy` model and reserved for MecaPortal verification.],
+  {
+    set text(size: 8.5pt)
+    table(
+      columns: (1.25fr, 1.35fr, 1.6fr, 1.3fr),
+      align: (center, center, center, center),
+      stroke: 0.5pt + luma(170),
+      inset: 5pt,
+      table.header(
+        [*Joints $Theta$ \[deg\]*],
+        [*Laser Dir. $+Z_("TCP")$ in `BRF`*],
+        [*SymPy $""^B X_("TCP")$ \[mm | deg\]*],
+        [*MecaPortal $""^B X_("web")$ \[mm | deg\]*],
+      ),
+      [`[0, 0, 0, 0, 0, 0]`], [`[0, 1, 0]` ($+Y_("BRF")$)], [`[196.85, 0, 308, -90, 0, 0]`], [_To be verified on robot_],
+      [`[0, 0, 0, 0, 0, -90]`], [`[0, 0, -1]` (down)], [`[196.85, 0, 308, 180, 0, 0]`], [_To be verified on robot_],
+    )
+  }
+) <tab:tcp-comparison>
+
+*Expected comparison with MecaPortal:*
+At $Theta = [0, 0, 0, 0, 0, 0]^T$, the pitch angle is $beta = 0 degree$ (well outside the $beta = plus.minus 90 degree$ gimbal-lock singularity), so the MecaPortal web interface is expected to report the exact same pose $[196.85, 0, 308, -90, 0, 0]$ as our `SymPy` model. At the downward-pointing posture $[0, 0, 0, 0, 0, -90 degree]$, note that $alpha = +180 degree$ and $alpha = -180 degree$ represent the same physical orientation (branch-cut periodicity $op("mod") 360 degree$), and the TCP origin position remains $[196.85, 0, 308] "mm"$ because the offset $(x_t, y_t) = (0, 0)$ lies directly on the joint 6 axis.
+
+=== Key Learnings (Section 2.3)
+
+- *Mechanical drawing interpretation*: Careful inspection of `LaserTool.pdf` showed that $13.7 "mm"$ is the full thickness between the two symmetric mounting flats, placing the TCP origin at $z_t = 6.85 "mm"$ from the flange face rather than $13.7 "mm"$.
+- *Symbolic modularity*: Parameterizing $""^("FRF") T_("TCP")$ symbolically in `SymPy` lets the same kinematics pipeline adapt immediately to any physical mounting orientation around the 4-bolt flange pattern or future Session 3 offsets (such as the $264 "mm"$ laser working distance).
+- *Wrist singularity awareness*: At $theta_5 = 0 degree$, joints 4 and 6 are collinear, giving an infinite family of wrist solutions $theta_4 + theta_6 = -90 degree$ to point the laser vertically downward without displacing the TCP origin.
 
 
 = Session 2: Forward kinematics Flo

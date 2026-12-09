@@ -28,9 +28,43 @@ theta_1, theta_2, theta_3, theta_4, theta_5, theta_6 = sp.symbols(
     "theta_1 theta_2 theta_3 theta_4 theta_5 theta_6"
 )
 l_0, l_2, l_3, l_4, l_6 = sp.symbols("l_0 l_2 l_3 l_4 l_6", positive=True)
+x_t, y_t, z_t, alpha_t, beta_t, gamma_t = sp.symbols(
+    "x_t y_t z_t alpha_t beta_t gamma_t", real=True
+)
 
 JOINT_SYMBOLS = (theta_1, theta_2, theta_3, theta_4, theta_5, theta_6)
 LENGTH_SYMBOLS = (l_0, l_2, l_3, l_4, l_6)
+TRF_SYMBOLS = (x_t, y_t, z_t, alpha_t, beta_t, gamma_t)
+
+# Laser tool (docs/LaserTool.pdf, mecaLaserGripper_90deg_dwg1) SetTrf presets [mm | deg].
+# Total thickness between the two symmetric mounting flats is 13.7 mm -> centerline offset z = 6.85 mm.
+# Because the flange has a 4-hole square pattern, presets cover the 3 non-downward mounting orientations at Theta=0.
+LASER_TOOL_TRF_PRESETS: dict[str, dict[str, float]] = {
+    "up_at_zero": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 6.85,
+        "alpha_deg": 0.0,
+        "beta_deg": -90.0,
+        "gamma_deg": 0.0,
+    },
+    "left_at_zero": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 6.85,
+        "alpha_deg": -90.0,
+        "beta_deg": 0.0,
+        "gamma_deg": -90.0,
+    },
+    "right_at_zero": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 6.85,
+        "alpha_deg": 90.0,
+        "beta_deg": 0.0,
+        "gamma_deg": 90.0,
+    },
+}
 
 
 def Dx(d: sp.Expr | float) -> sp.Matrix:
@@ -138,6 +172,43 @@ def build_symbolic_fk_dh(
     return links, T_total
 
 
+def build_symbolic_trf() -> sp.Matrix:
+    """
+    Build the 4x4 symbolic flange-to-TCP transformation matrix ^FRF_TCP T
+    parameterized by symbolic position (x_t, y_t, z_t) and mobile XYZ Euler angles
+    (alpha_t, beta_t, gamma_t) matching Mecademic's SetTrf(x, y, z, alpha, beta, gamma).
+    """
+    return (
+        Dx(x_t)
+        * Dy(y_t)
+        * Dz(z_t)
+        * Rx(alpha_t)
+        * Ry(beta_t)
+        * Rz(gamma_t)
+    )
+
+
+def build_symbolic_fk_with_trf(
+    method: str = "simple",
+) -> tuple[sp.Matrix, sp.Matrix, sp.Matrix]:
+    """
+    Build the complete symbolic forward kinematics including a symbolic tool offset:
+        ^B_TCP T = ^B_FRF T(theta_1..6, l_0..6) * ^FRF_TCP T(x_t, y_t, z_t, alpha_t, beta_t, gamma_t)
+
+    Returns ``(T_B_FRF, T_FRF_TCP, T_B_TCP)``.
+    """
+    if method == "simple":
+        _, T_b_frf = build_symbolic_fk_simple(align_to_frf=True)
+    elif method == "dh":
+        _, T_b_frf = build_symbolic_fk_dh(align_to_frf=True)
+    else:
+        raise ValueError(f"Unknown method '{method}'. Expected 'simple' or 'dh'.")
+
+    T_frf_tcp = build_symbolic_trf()
+    T_b_tcp = T_b_frf * T_frf_tcp
+    return T_b_frf, T_frf_tcp, T_b_tcp
+
+
 def build_trf_matrix(
     x: float = 0.0,
     y: float = 0.0,
@@ -217,6 +288,13 @@ class Meca500Kinematics:
             T_sym,
             modules="numpy",
         )
+        self.T_trf_sym = build_symbolic_trf()
+        self.T_tcp_sym = T_sym * self.T_trf_sym
+        self._fk_tcp_num = sp.lambdify(
+            (*JOINT_SYMBOLS, *LENGTH_SYMBOLS, *TRF_SYMBOLS),
+            self.T_tcp_sym,
+            modules="numpy",
+        )
 
     def forward_transform(
         self,
@@ -244,6 +322,54 @@ class Meca500Kinematics:
         eul = rot_to_mecademic_euler(T[:3, :3])
         return np.concatenate([pos, eul])
 
+    def forward_transform_with_trf(
+        self,
+        joints_deg: list[float] | np.ndarray,
+        x: float = 0.0,
+        y: float = 0.0,
+        z: float = 0.0,
+        alpha_deg: float = 0.0,
+        beta_deg: float = 0.0,
+        gamma_deg: float = 0.0,
+    ) -> np.ndarray:
+        """
+        Evaluate the full symbolic chain ^B_TCP T = ^B_FRF T * ^FRF_TCP T directly
+        from symbolic TRF parameters SetTrf(x, y, z, alpha_deg, beta_deg, gamma_deg).
+        """
+        if len(joints_deg) != 6:
+            raise ValueError(f"Expected 6 joint angles, got {len(joints_deg)}.")
+        q_rad = np.deg2rad(joints_deg)
+        length_vals = [self.params[k] for k in ("l_0", "l_2", "l_3", "l_4", "l_6")]
+        a_rad, b_rad, g_rad = np.deg2rad([alpha_deg, beta_deg, gamma_deg])
+        return np.array(
+            self._fk_tcp_num(*q_rad, *length_vals, x, y, z, a_rad, b_rad, g_rad),
+            dtype=float,
+        )
+
+    def forward_pose_with_trf(
+        self,
+        joints_deg: list[float] | np.ndarray,
+        x: float = 0.0,
+        y: float = 0.0,
+        z: float = 0.0,
+        alpha_deg: float = 0.0,
+        beta_deg: float = 0.0,
+        gamma_deg: float = 0.0,
+    ) -> np.ndarray:
+        """Compute Cartesian TCP pose [x, y, z, alpha, beta, gamma] from symbolic TRF."""
+        T = self.forward_transform_with_trf(
+            joints_deg,
+            x=x,
+            y=y,
+            z=z,
+            alpha_deg=alpha_deg,
+            beta_deg=beta_deg,
+            gamma_deg=gamma_deg,
+        )
+        pos = np.where(np.isclose(T[:3, 3], 0.0, atol=1e-9), 0.0, T[:3, 3])
+        eul = rot_to_mecademic_euler(T[:3, :3])
+        return np.concatenate([pos, eul])
+
 
 SESSION2_TEST_CONFIGS: list[list[float]] = [
     [0, 0, 0, 0, 0, 0],
@@ -266,3 +392,13 @@ if __name__ == "__main__":
     for q in SESSION2_TEST_CONFIGS:
         pose = np.round(kin.forward_pose(q), 4)
         print(f"  q = {str(q):22s} -> {pose.tolist()}")
+
+    print("\nSession 2.3 Laser Tool TCP (z = 13.7/2 = 6.85 mm) at q = [0, 0, 0, 0, 0, 0]:")
+    for preset_name, trf in LASER_TOOL_TRF_PRESETS.items():
+        T_sym_eval = kin.forward_transform_with_trf([0, 0, 0, 0, 0, 0], **trf)
+        T_num_eval = kin.forward_transform([0, 0, 0, 0, 0, 0], T_flange_tcp=build_trf_matrix(**trf))
+        assert np.allclose(T_sym_eval, T_num_eval, atol=1e-12)
+        pose_tcp = np.round(kin.forward_pose_with_trf([0, 0, 0, 0, 0, 0], **trf), 4)
+        z_dir = np.round(T_sym_eval[:3, 2], 4).tolist()
+        print(f"  {preset_name:14s} | SetTrf({trf['x']}, {trf['y']}, {trf['z']}, {trf['alpha_deg']}, {trf['beta_deg']}, {trf['gamma_deg']})")
+        print(f"                   -> ^B X = {pose_tcp.tolist()}, +Z_TCP in BRF = {z_dir}")
