@@ -6,15 +6,17 @@ readme = "README.md"
 authors = [
     { name = "Noé Almonte", email = "noe.almonte@outlook.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "grpcio>=1.85.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
-    "protobuf>=7.36.2",
+    "roboticslab",
     "scipy>=1.18.1",
     "sympy>=1.14.0",
 ]
+
+[tool.uv.sources]
+roboticslab = { path = "Lib/roboticslab-0.1.0-py3-none-any.whl" }
 
 [project.scripts]
 robotics-lab = "robotics_lab:main"

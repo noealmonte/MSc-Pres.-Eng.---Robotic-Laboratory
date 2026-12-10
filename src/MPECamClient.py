@@ -5,13 +5,21 @@ Python interface to the SVS camera.
 @author gionata.quadri@bfh.ch
 '''
 
+import sys
+from pathlib import Path
 import time
 import numpy as np
 from enum import Enum, auto
 import json
 from typing import Literal
-from ch.bfh.roboticsLab.communication.CameraClient import CameraClient, ImageSubscriber, ObjectSubscriber, CameraRequester, pbVision
-from ch.bfh.roboticsLab.driver.Camera import VisionObjects
+import roboticslab
+
+_framework_path = str(Path(next(iter(roboticslab.__path__))))
+if _framework_path not in sys.path:
+  sys.path.insert(0, _framework_path)
+
+from roboticslab.communication.CameraClient import CameraClient, ImageSubscriber, ObjectSubscriber, CameraRequester, pbVision
+from roboticslab.driver.Camera import VisionObjects
 import traceback
 
 
@@ -105,8 +113,9 @@ class Location:
     :param VisionObjects object: Vision object describing the laser point location.
     :return Location: Location object.
     '''
+    data = json.loads(object.description)
     x, y, _, _, _, _, = object.pose.toArrayWithFixedAngles()
-    return cls(np.nan, np.nan, x, y, object.timestamp, object.id)
+    return cls(data["u"], data["v"], x, y, object.timestamp, data["SN"])
 
   def __str__(self):
     ''' Create a string representation of this Localization object. '''

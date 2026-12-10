@@ -20,10 +20,10 @@ def plotEllipse(x: list[float], y: list[float]) -> tuple[float, float, float]:
   :return tuple[float, float, float]: A tuple with 3 values: The major ellipse axis, the minor ellipse axis and the orientation angle of the ellipse relative to the horizontal axis in radians.
   '''
 
-  data = np.hstack((x, y))
-  # Calculate the eigenvectors and eigenvalues
+  data = np.column_stack((np.asarray(x, dtype=float).ravel(), np.asarray(y, dtype=float).ravel()))
+  # Calculate the eigenvectors and eigenvalues (eigh guarantees real outputs for symmetric covariance)
   covariance = np.cov(data, rowvar=False)
-  eigenvalues, eigenvector = np.linalg.eig(covariance)
+  eigenvalues, eigenvector = np.linalg.eigh(covariance)
   # Get the index of the largest eigenvector
   largestEigenvalueIndices = np.argmax(eigenvalues)
   largestEigenvector = eigenvector[:, largestEigenvalueIndices]
