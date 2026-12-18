@@ -384,11 +384,11 @@ print("Robot disconnected. You can now connect with MecaPortal for Task 4.")
 if "camera" not in globals():
     camera = SVS(robotIP=ROBOT_IP)
 
-GROUP = 1  # <-- 1: Noé & Florian | 2: Victor & Simon
+GROUP = 2  # <-- 1: Noé & Florian | 2: Victor & Simon
 TRAJ_CONFIG = "folded"  # "folded" or "stretched"
-TRAJ_VEL_MM_S = 2  # Keep <= 20 mm/s (per Tizian's email, e.g., 2, 10, 20 mm/s)
-TRAJ_BLENDING = 0  # 0 or 100
-RECORD_TIME_S = 20.0  # <= 30 s (adjust to cover full 4-corner loop)
+TRAJ_VEL_MM_S = 20  # Keep <= 20 mm/s (per Tizian's email, e.g., 2, 10, 20 mm/s)
+TRAJ_BLENDING = 100  # 0 or 100
+RECORD_TIME_S = 4  # <= 30 s (adjust to cover full 4-corner loop)
 
 group_dir = get_group_dir(GROUP)
 print(
