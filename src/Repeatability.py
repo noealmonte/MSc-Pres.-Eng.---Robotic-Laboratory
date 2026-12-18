@@ -237,7 +237,7 @@ print(f"TRF set to pos={TRF_POS} mm, ori={TRF_ORI} deg")
 
 
 # %% 3. Select configuration ("folded" or "stretched") and inspect poses
-CONFIG = "stretched"  # <-- Change to "stretched" when camera is at {S}
+CONFIG = "folded"  # <-- Change to "stretched" when camera is at {S}
 working_dist = LASER_WORKING_DIST_MM[CONFIG]
 poses = compute_test_poses(CAMERA_POSES[CONFIG], working_dist=working_dist)
 
@@ -258,7 +258,7 @@ print("Reference central laser location:", ref_loc)
 
 
 # %% 5. Task 2.3: Unidirectional repeatability (N >= 50, away = -20 mm in X_T)
-GROUP = 2  # <-- 1: Noé & Florian | 2: Victor & Simon
+GROUP = 1  # <-- 1: Noé & Florian | 2: Victor & Simon
 N_UNI = 50  # Minimum 50 points required (remember to film >= 5 iterations!)
 center_pos, center_ori = poses["center"]
 away_neg_pos, away_neg_ori = poses["away_neg_x"]
