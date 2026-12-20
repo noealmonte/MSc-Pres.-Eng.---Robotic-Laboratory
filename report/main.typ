@@ -6,18 +6,18 @@
   subsubtitle: "Master of Science in Precision Engineering",
   authors: (
     "Noé Almonte",
-    "Florian Nuoffer"
+    "Florian Nuoffer",
   ),
   class_name: "Group Robotics",
   professor: "Gabriel Grüner",
-  //assistant: "Tizian Bürgi",
+  assistant: "Tizian Bürgi",
   academic_year: "2026-2027",
   lieux: "Bern",
   date: [4 January 2027],
   table_matiere: true,
   liste_fig: false,
   liste_tab: false,
-  bib: false
+  bib: false,
 )
 
 #include "contenu/1_Introduction.typ"
