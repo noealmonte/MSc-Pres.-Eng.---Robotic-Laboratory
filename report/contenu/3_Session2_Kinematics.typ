@@ -30,6 +30,20 @@ $
   ""^B T_("FRF")(Theta) = ""^B T_0 dot ""^0 T_1 dot ""^1 T_2 dot ""^2 T_3 dot ""^3 T_4 dot ""^4 T_5 dot ""^5 T_6 dot ""^6 T_(T_("fig")) dot ""^(T_("fig")) T_("FRF").
 $
 
+
+#figure(
+  grid(
+    columns: (17%, 50%),
+    gutter: 6em,         
+    align: bottom,      
+    image("Figures/frames_rightView.png", width: 100%),
+    image("Figures/frames_frontView.png", width: 100%),
+  ),
+  caption: [Frame placement for forward kinematics analysis of the Meca500 robot.],
+) <fig:frames-views>
+
+
+
 #figure(
   kind: image,
   block(
